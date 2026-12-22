@@ -2,3 +2,12 @@
 .env
 /vendor
 /node_modules
+
+# Never commit keys / secrets
+RBK
+RBK.pub
+*.pem
+id_*
+
+# Server-only rewrite (not used with the deploy-branch setup)
+/.htaccess
