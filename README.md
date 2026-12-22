@@ -66,9 +66,13 @@ scripts/deploy.sh
    ├─ git archive of the backend + frontend/dist copied into public/
    └─ commit to branch `deploy` and push
 Hostinger Git deploy (public_html/rbk = branch `deploy`)
-   └─ git pull + composer install (automatic)
-then on the server:  php artisan migrate --force && php artisan optimize
+   └─ git pull   (its automatic composer step fails: proc_open is disabled on the host)
+then on the server (SSH, in public_html/rbk):  sh after-pull.sh
+   └─ composer install --no-dev, migrate, optimize
 ```
+
+First-time server setup (already done): create `.env` (APP_ENV=production, APP_DEBUG=false, DB_CONNECTION=sqlite),
+`php artisan key:generate`, `touch database/database.sqlite`, `php artisan migrate --seed --force`.
 
 On the server, `public_html/rbk/.htaccess` rewrites every request into `public/`. `public/.htaccess` sends `/api/*` to Laravel and everything else to the Vue app. The `.env` and `database/database.sqlite` exist only on the server; they are ignored by Git and survive pulls.
 

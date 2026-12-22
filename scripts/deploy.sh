@@ -48,8 +48,10 @@ rm -rf "$OUT/public/build" "$OUT/resources/js" "$OUT/resources/css"
 cp -a frontend/dist/. "$OUT/public/"
 
 # Server-side files
-cp scripts/deploy/root.htaccess "$OUT/.htaccess"
-cp scripts/deploy/gitignore "$OUT/.gitignore"
+# (taken from git, not the working copy, so line endings stay LF)
+git show HEAD:scripts/deploy/root.htaccess > "$OUT/.htaccess"
+git show HEAD:scripts/deploy/gitignore > "$OUT/.gitignore"
+git show HEAD:scripts/deploy/after-pull.sh > "$OUT/after-pull.sh"
 
 echo "==> Publishing"
 cd "$OUT"
