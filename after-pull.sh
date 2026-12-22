@@ -8,5 +8,6 @@ git checkout -- composer.lock 2>/dev/null || true   # undo Hostinger's lock rewr
 COMPOSER_ROOT_VERSION=1.0.0 composer install --no-dev --optimize-autoloader --no-interaction --no-progress --no-scripts
 php artisan package:discover
 php artisan migrate --force
+php artisan filament:assets
 php artisan optimize
 echo "after-pull done"
