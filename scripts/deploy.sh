@@ -40,7 +40,7 @@ OUT="$WORK/out"
 find "$OUT" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 
 # Backend (only what the server needs)
-git archive HEAD app bootstrap config database lang routes resources storage public artisan composer.json composer.lock \
+git -c core.autocrlf=false archive HEAD app bootstrap config database lang routes resources storage public artisan composer.json composer.lock \
   | tar -x -C "$OUT"
 rm -rf "$OUT/public/build" "$OUT/resources/js" "$OUT/resources/css"
 
