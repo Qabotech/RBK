@@ -1,79 +1,88 @@
 <script setup>
-import { onMounted } from 'vue'
+import { ref, onMounted, nextTick, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
+import RatingIcons from '@/components/RatingIcons.vue'
+import { api, FALLBACK_BILD } from '@/api'
 
-// Define an array of Swiper IDs
-const swipers = ['shop1', 'shop2', 'shop3', 'shop4']
+const router = useRouter()
+// [{ kategorie, laeden: [...] }] – one slider per category with its best halal-rated shops
+const gruppen = ref([])
+const swipers = []
 
-// Define items for each Swiper
-const swiperItems = swipers.map(() => Array.from({ length: 12 }, (_, index) => ({ id: index + 1 })))
+onMounted(async () => {
+  const kategorien = await api.kategorien().catch(() => [])
+  const ergebnisse = await Promise.all(
+    kategorien
+      .filter((k) => k.laeden_anzahl > 0)
+      .map((k) =>
+        api
+          .laeden({ kategorie: k.slug, sort: 'halal', per_page: 12 })
+          .then((r) => ({ kategorie: k, laeden: r.data }))
+          .catch(() => null),
+      ),
+  )
+  gruppen.value = ergebnisse.filter(Boolean)
+  await nextTick()
 
-onMounted(() => {
-  // Dynamically initialize all Swipers
-  swipers.forEach((swiperId, index) => {
-    new Swiper(`.mySwiper-${swiperId}`, {
+  gruppen.value.forEach(({ kategorie }) => {
+    const id = kategorie.slug
+    // eslint-disable-next-line no-undef
+    swipers.push(new Swiper(`.mySwiper-${id}`, {
       slidesPerView: 4,
       spaceBetween: 30,
       slidesPerGroup: 4,
-      loop: true,
-      loopFillGroupWithBlank: true,
-      pagination: {
-        el: `.swiper-pagination-${swiperId}`,
-        clickable: true,
-      },
-      navigation: {
-        nextEl: `.swiper-button-next-${swiperId}`,
-        prevEl: `.swiper-button-prev-${swiperId}`,
-      },
+      pagination: { el: `.swiper-pagination-${id}`, clickable: true },
+      navigation: { nextEl: `.swiper-button-next-${id}`, prevEl: `.swiper-button-prev-${id}` },
       breakpoints: {
-        0: {
-          slidesPerView: 1,
-          slidesPerGroup: 1,
-        },
-        520: {
-          slidesPerView: 2,
-          slidesPerGroup: 2,
-        },
-        820: {
-          slidesPerView: 3,
-          slidesPerGroup: 3,
-        },
-        1024: {
-          slidesPerView: 4,
-          slidesPerGroup: 4,
-        },
+        0: { slidesPerView: 1, slidesPerGroup: 1 },
+        520: { slidesPerView: 2, slidesPerGroup: 2 },
+        820: { slidesPerView: 3, slidesPerGroup: 3 },
+        1024: { slidesPerView: 4, slidesPerGroup: 4 },
       },
-    })
+    }))
   })
 })
+
+onBeforeUnmount(() => swipers.forEach((s) => s.destroy(true, true)))
+
+const oeffnen = (kategorie, laden) =>
+  router.push({ path: '/Category', query: { kategorie: kategorie.slug, laden: laden.slug } })
 </script>
 
 <template>
   <section>
-    <!-- Loop through Swipers -->
     <div
-      v-for="(swiperId, index) in swipers"
-      :key="swiperId"
+      v-for="{ kategorie, laeden } in gruppen"
+      :key="kategorie.slug"
       class="wrapper flex justify-center flex-col"
     >
-      <!-- Display Swiper name dynamically -->
-      <h1 class="text-5xl text-center text-[var(--accent-dark)] font-bold mb-[5vh] uppercase">
-        {{ swiperId }}
-      </h1>
-      <div :class="`swiper-button-prev swiper-button-prev-${swiperId} icon__btn left`"></div>
-      <div :class="`mySwiper-${swiperId} Slider flex justify-start relative overflow-hidden`">
+      <RouterLink :to="{ path: '/Category', query: { kategorie: kategorie.slug } }">
+        <h1 class="text-5xl text-center text-[var(--accent-dark)] font-bold mb-[5vh] uppercase">
+          <i :class="['fa-solid', kategorie.icon, 'text-4xl']"></i> {{ kategorie.name }}
+        </h1>
+      </RouterLink>
+      <div :class="`swiper-button-prev swiper-button-prev-${kategorie.slug} icon__btn left`"></div>
+      <div :class="`mySwiper-${kategorie.slug} Slider flex justify-start relative overflow-hidden`">
         <div class="swiper-wrapper">
-          <div class="swiper-slide item" v-for="item in swiperItems[index]" :key="item.id">
+          <div
+            class="swiper-slide item"
+            v-for="laden in laeden"
+            :key="laden.slug"
+            @click="oeffnen(kategorie, laden)"
+          >
             <div class="icon card">
-              <img src="@/assets/media/shopImage.jpeg" alt="shop" />
+              <img :src="laden.titelbild || FALLBACK_BILD" :alt="laden.name" loading="lazy" />
             </div>
-            <div class="text-[var(--primary-dark)]">
-              <h1 class="w-full text-3xl">Shop Name {{ item.id }}</h1>
+            <div class="text-[var(--primary-dark)] text-center">
+              <h1 class="w-full text-3xl">{{ laden.name }}</h1>
+              <p class="text-sm">{{ laden.ort?.name }}</p>
+              <div class="flex justify-center"><RatingIcons :value="laden.halal.bewertung" icon="moon" /></div>
             </div>
           </div>
         </div>
-        <div :class="`swiper-pagination swiper-pagination-${swiperId}`"></div>
+        <div :class="`swiper-pagination swiper-pagination-${kategorie.slug}`"></div>
       </div>
-      <div :class="`swiper-button-next swiper-button-next-${swiperId} icon__btn right`"></div>
+      <div :class="`swiper-button-next swiper-button-next-${kategorie.slug} icon__btn right`"></div>
     </div>
   </section>
 </template>
@@ -104,6 +113,7 @@ onMounted(() => {
 }
 
 .item {
+  cursor: pointer;
   flex-shrink: 0;
   margin-right: 1rem;
   display: flex;

@@ -10,8 +10,8 @@ class Besitzer extends Model
 
     protected $fillable = ['name'];
 
-    public function laden()
+    public function laeden()
     {
-        return $this->belongsTo(Laden::class);
+        return $this->hasMany(Laden::class, 'besiter_id');
     }
 }

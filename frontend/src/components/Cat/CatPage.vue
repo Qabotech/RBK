@@ -1,195 +1,206 @@
 <template>
-  <main class="page-wrapper">
+  <main class="page-wrapper" @click.self="$emit('close')">
     <section class="product-wrapper">
       <div class="hide absolute right-5 top-5 btn" @click="$emit('close')">
         <i class="fa-solid fa-x"></i>
       </div>
-      <aside class="product-img-wrapper w-[45vw]">
-        <img :src="mainImage" alt="Main product image" class="product-img mb-5 w-[45vw] h-[77vh]" />
-        <!-- Swiper container with navigation arrows -->
-        <div class="swiper-thumbnails thumbnails flex overflow-x-hidden relative">
-          <div class="swiper-wrapper">
-            <!-- Swiper slides -->
-            <div
-              class="swiper-slide"
-              v-for="(image, index) in thumbnails"
-              :key="index"
-              @click="changeImage(image.src)"
+
+      <p v-if="fehler" class="m-auto text-xl text-[var(--accent-dark)]">{{ fehler }}</p>
+      <p v-else-if="!laden" class="m-auto text-xl text-[var(--primary-dark)]">
+        <i class="fa-solid fa-spinner fa-spin"></i> Lädt…
+      </p>
+
+      <template v-else>
+        <aside class="product-img-wrapper w-[45vw]">
+          <img :src="mainImage" :alt="laden.name" class="product-img mb-5 w-[45vw] h-[77vh]" />
+          <div ref="thumbs" class="swiper-thumbnails thumbnails flex overflow-x-hidden relative">
+            <div class="swiper-wrapper">
+              <div
+                class="swiper-slide"
+                v-for="(image, index) in thumbnails"
+                :key="index"
+                @click="mainImage = image.src"
+              >
+                <img
+                  :src="image.src"
+                  :alt="image.alt"
+                  :class="{ thumbnail: true, active: image.src === mainImage }"
+                  class="h-[80px] w-[80px] min-w-[80px] object-cover"
+                />
+              </div>
+            </div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+          </div>
+        </aside>
+        <article class="product-info flex flex-col gap-5 w-[45vw]">
+          <div class="wrapper flex flex-col gap-3">
+            <div class="flex flex-wrap gap-2">
+              <span v-if="laden.kategorie" class="chip">
+                <i :class="['fa-solid', laden.kategorie.icon]"></i> {{ laden.kategorie.name }}
+              </span>
+              <span v-if="laden.halal.zertifiziert" class="chip chip-ok">
+                <i class="fa-solid fa-certificate"></i> Zertifiziert: {{ laden.halal.zertifizierer }}
+              </span>
+              <span v-if="laden.ist_demo" class="chip chip-demo">Demo-Eintrag (fiktiv)</span>
+            </div>
+            <h1 class="text-[var(--accent-dark)] font-bold text-4xl">{{ laden.name }}</h1>
+            <a
+              :href="mapsLink"
+              target="_blank"
+              rel="noopener"
+              class="text-xl flex gap-2 align-center font-semibold text-[var(--primary-dark)]"
+              ><i class="fa-solid fa-map-pin text-[var(--primary-dark)]"></i>
+              <span>{{ laden.adresse }}</span></a
             >
-              <img
-                :src="image.src"
-                :alt="image.alt"
-                :class="{ thumbnail: true, active: image.src === mainImage }"
-                class="h-[80px] w-[80px] min-w-[80px] object-cover"
-              />
-            </div>
+            <p v-if="laden.telefon" class="text-[var(--primary-dark)]">
+              <i class="fa-solid fa-phone"></i> {{ laden.telefon }}
+            </p>
           </div>
-          <!-- Navigation arrows -->
-          <div class="swiper-button-next"></div>
-          <div class="swiper-button-prev"></div>
-        </div>
-      </aside>
-      <article class="product-info flex flex-col gap-5 w-[45vw]">
-        <div class="wrapper flex flex-col gap-5">
-          <h1 class="text-[var(--accent-dark)] font-bold text-4xl"><slot name="title"></slot></h1>
-          <a
-            href=""
-            class="text-xl flex gap-2 align-center font-semibold text-[var(--primary-dark)]"
-            ><i class="fa-solid fa-map-pin text-[var(--primary-dark)]"></i>
-            <span>Location 12, 97225 City</span></a
-          >
-        </div>
-        <div class="text">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Incidunt magni provident officia,
-          reiciendis autem ipsa nulla aperiam asperiores. Saepe, repudiandae neque. Laborum delectus
-          accusamus cum at, quis in laudantium distinctio alias aspernatur autem eius labore quas
-          omnis possimus magni iusto accusantium laboriosam expedita inventore libero blanditiis
-          dolorum qui. Recusandae perferendis doloremque quisquam quod et. Eum sequi, voluptates nam
-          ipsa a dolorem voluptatem quisquam ab eos molestiae fugit, libero, debitis pariatur!
-        </div>
-        <div class="ratings flex justify-between mt-5">
-          <div class="stars">
-            <p class="font-semibold text-[var(--primary-dark)] text-l">Kunden bewertung:</p>
-            <div class="star-rating">
-              <div class="back-stars">
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
+          <div class="text">{{ laden.beschreibung }}</div>
 
-                <div class="front-stars" style="width: 70%">
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                </div>
-              </div>
+          <div class="ratings flex flex-wrap gap-5 justify-between mt-5 text-[var(--primary-dark)]">
+            <div>
+              <p class="font-semibold text-l">Kunden bewertung ({{ laden.bewertungen_anzahl }}):</p>
+              <RatingIcons :value="laden.kunden_sterne" icon="star" />
+            </div>
+            <div>
+              <p class="font-semibold text-l">Unser Halal-Bewertung:</p>
+              <RatingIcons :value="laden.halal.bewertung" icon="moon" />
+            </div>
+            <div>
+              <p class="font-semibold text-l">Halal laut Kunden:</p>
+              <RatingIcons :value="laden.halal.community" icon="moon" />
             </div>
           </div>
-          <div class="hilal">
-            <p class="font-semibold text-[var(--primary-dark)] text-l">Unser bewertung:</p>
-            <div class="star-rating">
-              <div class="back-stars">
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
 
-                <div class="front-stars" style="width: 50%">
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                </div>
-              </div>
-            </div>
+          <div class="kriterien">
+            <p class="font-semibold text-[var(--primary-dark)] mb-2">
+              Halal-Kriterien
+              <span v-if="laden.halal.geprueft_am" class="text-sm font-normal">
+                (geprüft am {{ new Date(laden.halal.geprueft_am).toLocaleDateString('de-DE') }})
+              </span>
+            </p>
+            <ul class="grid grid-cols-2 gap-2">
+              <li v-for="k in laden.halal.kriterien" :key="k.key" :class="k.erfuellt ? 'ok' : 'nok'">
+                <i :class="k.erfuellt ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark'"></i>
+                {{ k.label }}
+              </li>
+            </ul>
           </div>
-        </div>
-        <CatPageComments />
-      </article>
+
+          <CatPageComments :slug="laden.slug" :bewertungen="laden.bewertungen" @neu="onNeueBewertung" />
+        </article>
+      </template>
     </section>
   </main>
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
+import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
 import CatPageComments from './CatPageComments.vue'
-export default {
-  components: {
-    CatPageComments, // Register the comments component
-  },
-  setup() {
-    const mainImage = ref(
-      'https://images.unsplash.com/photo-1575475845137-36cea99e9751?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzR8fHNob3BzfGVufDB8fDB8fHww',
-    )
-    const thumbnails = ref([
-      {
-        src: 'https://images.unsplash.com/photo-1575475845137-36cea99e9751?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzR8fHNob3BzfGVufDB8fDB8fHww',
-        alt: 'Thumbnail 1',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1565982540206-bb4f9d4e3fa4?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        alt: 'Thumbnail 2',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1569917761875-e2897cee7d80?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        alt: 'Thumbnail 3',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1575475845137-36cea99e9751?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzR8fHNob3BzfGVufDB8fDB8fHww',
-        alt: 'Thumbnail 1',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1565982540206-bb4f9d4e3fa4?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        alt: 'Thumbnail 2',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1569917761875-e2897cee7d80?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        alt: 'Thumbnail 3',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1575475845137-36cea99e9751?w=500&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MzR8fHNob3BzfGVufDB8fDB8fHww',
-        alt: 'Thumbnail 1',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1565982540206-bb4f9d4e3fa4?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        alt: 'Thumbnail 2',
-      },
-      {
-        src: 'https://images.unsplash.com/photo-1569917761875-e2897cee7d80?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
-        alt: 'Thumbnail 3',
-      },
-    ])
+import RatingIcons from '@/components/RatingIcons.vue'
+import { api, FALLBACK_BILD } from '@/api'
 
-    const changeImage = (src) => {
-      mainImage.value = src
+export default {
+  components: { CatPageComments, RatingIcons },
+  props: { slug: { type: String, required: true } },
+  emits: ['close'],
+  setup(props) {
+    const laden = ref(null)
+    const fehler = ref('')
+    const mainImage = ref('')
+    const thumbs = ref(null)
+    let swiper = null
+
+    const thumbnails = computed(() => {
+      const bilder = laden.value?.bilder?.length ? laden.value.bilder : [{ url: laden.value?.titelbild || FALLBACK_BILD }]
+      return bilder.map((b) => ({ src: b.url, alt: b.alt || laden.value?.name }))
+    })
+
+    const mapsLink = computed(
+      () => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(laden.value?.adresse || '')}`,
+    )
+
+    const laden_laden = async () => {
+      laden.value = null
+      fehler.value = ''
+      try {
+        laden.value = await api.laden(props.slug)
+        mainImage.value = thumbnails.value[0]?.src
+        await nextTick()
+        initSwiper()
+      } catch (e) {
+        fehler.value = e.status === 404 ? 'Dieser Laden wurde nicht gefunden.' : 'Laden konnte nicht geladen werden.'
+      }
     }
 
-    // Initialize Swiper after the component is mounted
-    onMounted(() => {
+    const initSwiper = () => {
+      swiper?.destroy(true, true)
+      const el = thumbs.value
+      if (!el) return
       // eslint-disable-next-line no-undef
-      new Swiper('.swiper-thumbnails', {
-        loop: true,
-      navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev',
-      },
+      swiper = new Swiper(el, {
+        navigation: {
+          nextEl: el.querySelector('.swiper-button-next'),
+          prevEl: el.querySelector('.swiper-button-prev'),
+        },
         slidesPerView: 5,
         grabCursor: true,
         breakpoints: {
-          0: {
-            slidesPerView: 3,
-            slidesPerGroup: 3,
-          },
-          520: {
-            slidesPerView: 4,
-            slidesPerGroup: 4,
-          },
-          820: {
-            slidesPerView: 5,
-            slidesPerGroup: 5,
-          },
-          1024: {
-            slidesPerView: 5,
-            slidesPerGroup: 5,
-          },
+          0: { slidesPerView: 3, slidesPerGroup: 3 },
+          520: { slidesPerView: 4, slidesPerGroup: 4 },
+          820: { slidesPerView: 5, slidesPerGroup: 5 },
         },
       })
-    })
-
-    return {
-      mainImage,
-      thumbnails,
-      changeImage,
     }
+
+    // Reload averages after a new review
+    const onNeueBewertung = async () => {
+      const frisch = await api.laden(props.slug)
+      laden.value = { ...laden.value, ...frisch }
+    }
+
+    watch(() => props.slug, laden_laden, { immediate: true })
+    onBeforeUnmount(() => swiper?.destroy(true, true))
+
+    return { laden, fehler, mainImage, thumbnails, thumbs, mapsLink, onNeueBewertung }
   },
 }
 </script>
 <style scoped>
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--greyLight-2);
+  color: var(--primary-dark);
+}
+.chip-ok {
+  background: var(--accent);
+  color: var(--white);
+}
+.chip-demo {
+  background: var(--primary-dark);
+  color: var(--white);
+}
+.kriterien li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.kriterien li.ok i {
+  color: var(--accent);
+}
+.kriterien li.nok {
+  color: var(--greyDark);
+  opacity: 0.7;
+}
+
 /* Existing styles remain unchanged */
 
 /* Swiper navigation arrows */

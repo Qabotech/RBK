@@ -140,7 +140,7 @@ const showMenu = () => {
         <div class="magic-line" :style="{ transform: transformValue, width: width + 'px' }"></div>
       </div>
     </div>
-    <NavMenu v-if="show"></NavMenu>
+    <NavMenu v-if="show" @navigate="show = false"></NavMenu>
   </section>
 </template>
 

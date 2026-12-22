@@ -1,64 +1,63 @@
+<script setup>
+import { ref, onMounted } from 'vue'
+import { api } from '@/api'
+
+defineEmits(['navigate'])
+
+const kategorien = ref([])
+const top = ref([])
+
+onMounted(async () => {
+  const [k, t] = await Promise.all([
+    api.kategorien().catch(() => []),
+    api.laeden({ sort: 'halal', per_page: 6 }).then((r) => r.data).catch(() => []),
+  ])
+  kategorien.value = k
+  top.value = t
+})
+</script>
+
 <template>
   <main class="w-screen h-screen flex justify-center items-start">
     <div class="components swing-in-top-fwd w-[90vw]">
       <div class="wrap flex flex-col align-center justify-between h-full">
         <div class="cat py-5 relative">
-          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">
-            Shops
-          </h1>
+          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">Kategorien</h1>
           <div class="items flex gap-10 flex-wrap">
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Restaurants</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Einkaufszentrum</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Metzgerei</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Supermarkt</a>
+            <RouterLink
+              v-for="k in kategorien"
+              :key="k.slug"
+              class="text-[var(--greyLight-1)] text-3xl"
+              :to="{ path: '/Category', query: { kategorie: k.slug } }"
+              @click="$emit('navigate')"
+              >{{ k.name }}</RouterLink
+            >
           </div>
         </div>
         <div class="line"></div>
         <div class="cat py-5">
-          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">
-            Shops
-          </h1>
+          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">Top Halal</h1>
           <div class="items flex gap-10 flex-wrap">
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Restaurants</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Einkaufszentrum</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Metzgerei</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Supermarkt</a>
+            <RouterLink
+              v-for="l in top"
+              :key="l.slug"
+              class="text-[var(--greyLight-1)] text-3xl"
+              :to="{ path: '/Category', query: { kategorie: l.kategorie?.slug, laden: l.slug } }"
+              @click="$emit('navigate')"
+              >{{ l.name }} <i class="fa-solid fa-moon text-xl"></i> {{ l.halal.bewertung?.toFixed(1) }}</RouterLink
+            >
           </div>
         </div>
         <div class="line"></div>
         <div class="cat py-5">
-          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">
-            Shops
-          </h1>
+          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">Zertifiziert</h1>
           <div class="items flex gap-10 flex-wrap">
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Restaurants</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Einkaufszentrum</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Metzgerei</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Supermarkt</a>
-          </div>
-        </div>
-        <div class="line"></div>
-        <div class="cat py-5">
-          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">
-            Shops
-          </h1>
-          <div class="items flex gap-10 flex-wrap">
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Restaurants</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Einkaufszentrum</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Metzgerei</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Supermarkt</a>
-          </div>
-        </div>
-        <div class="line"></div>
-        <div class="cat py-5">
-          <h1 class="text-[var(--accent)] text-4xl uppercase w-[fit-content] glowtext p-2">
-            Shops
-          </h1>
-          <div class="items flex gap-10 flex-wrap">
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Restaurants</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Einkaufszentrum</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Metzgerei</a>
-            <a class="text-[var(--greyLight-1)] text-3xl" href="">Supermarkt</a>
+            <RouterLink
+              class="text-[var(--greyLight-1)] text-3xl"
+              :to="{ path: '/Category', query: { zertifiziert: '1' } }"
+              @click="$emit('navigate')"
+              >Nur zertifizierte Läden anzeigen</RouterLink
+            >
           </div>
         </div>
         <div class="line"></div>

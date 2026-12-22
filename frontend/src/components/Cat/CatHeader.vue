@@ -6,7 +6,7 @@
       <div class="image w-screen flex justify-center align-center relative h-[40vh] mt-[10vh]">
         <div class="chip absolute w-full flex justify-center items-center">
           <h1 class="text-transparent bg-text w-full text-7xl font-bold text-center text-white">
-            Category
+            <slot>Category</slot>
           </h1>
         </div>
         <img class="w-full h-full object-cover" src="@/assets/media/wü.jpg" alt="wurzburg" />

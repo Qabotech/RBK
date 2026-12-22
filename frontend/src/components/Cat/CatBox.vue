@@ -1,78 +1,62 @@
 <script setup>
+import { computed } from 'vue'
 import Slider from '@/components/Cat/CatBoxSlider.vue'
+import RatingIcons from '@/components/RatingIcons.vue'
+import { FALLBACK_BILD } from '@/api'
+
+const props = defineProps({
+  laden: { type: Object, required: true },
+})
+defineEmits(['showDetails'])
+
+const bilder = computed(() => {
+  const list = props.laden.bilder?.length ? props.laden.bilder.map((b) => b.url) : [props.laden.titelbild]
+  return list.filter(Boolean).length ? list.filter(Boolean) : [FALLBACK_BILD]
+})
 </script>
 <template>
   <section class="flex justify-center align-center">
     <div class="components mt-[10vh] bg-[var(--greyLight-3)] flex">
       <div class="wrap text flex flex-col justify-around gap-10">
         <div class="wrapper">
-          <h1 class="text-[var(--greyLight-1)] font-bold text-4xl"><slot name="title"></slot></h1>
-          <a
-            href=""
-            class="text-2xl flex gap-2 align-center font-semibold text-[var(--greyLight-1)]"
-            ><i class="fa-solid fa-map-pin text-[var(--primary-light)]"></i>
-            <span>Location 12, 97225 City</span></a
-          >
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span v-if="laden.kategorie" class="badge">
+              <i :class="['fa-solid', laden.kategorie.icon]"></i> {{ laden.kategorie.name }}
+            </span>
+            <span v-if="laden.halal.zertifiziert" class="badge badge-ok">
+              <i class="fa-solid fa-certificate"></i> Halal-zertifiziert
+            </span>
+            <span v-if="laden.ist_demo" class="badge badge-demo">Demo</span>
+          </div>
+          <h1 class="text-[var(--greyLight-1)] font-bold text-4xl">{{ laden.name }}</h1>
+          <p class="text-2xl flex gap-2 align-center font-semibold text-[var(--greyLight-1)]">
+            <i class="fa-solid fa-map-pin text-[var(--primary-light)]"></i>
+            <span>{{ laden.adresse }}</span>
+          </p>
         </div>
         <div class="ratings flex flex-col gap-5">
-          <div class="stars">
-            <p class="font-semibold text-[var(--greyLight-1)] text-xl">Kunden bewertung:</p>
-            <div class="star-rating">
-              <div class="back-stars">
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
-                <i class="fa fa-star" aria-hidden="true"></i>
-
-                <div class="front-stars" style="width: 70%">
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                </div>
-              </div>
-            </div>
+          <div class="stars text-[var(--greyLight-1)]">
+            <p class="font-semibold text-xl">
+              Kunden bewertung <span class="text-sm font-normal">({{ laden.bewertungen_anzahl }})</span>:
+            </p>
+            <RatingIcons :value="laden.kunden_sterne" icon="star" />
           </div>
-          <div class="hilal">
-            <p class="font-semibold text-[var(--greyLight-1)] text-xl">Unser bewertung:</p>
-            <div class="star-rating">
-              <div class="back-stars">
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
-                <i class="fa-solid fa-moon"></i>
-
-                <div class="front-stars" style="width: 50%">
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                  <i class="fa-solid fa-moon"></i>
-                </div>
-              </div>
-            </div>
+          <div class="hilal text-[var(--greyLight-1)]">
+            <p class="font-semibold text-xl">Unser Halal-Bewertung:</p>
+            <RatingIcons :value="laden.halal.bewertung" icon="moon" />
           </div>
         </div>
         <p
           class="font-semibold text-[var(--greyLight-1)] text-l underline cursor-pointer"
-          @click="$emit('showDetails')"
+          @click="$emit('showDetails', laden.slug)"
         >
           mehr details
         </p>
       </div>
       <div class="wrap img overflow-hidden relative flex justify-center">
         <Slider>
-          <div class="swiper-slide">
-            <img src="@/assets/media/shopImage.jpeg" alt="" />
-          </div>
-          <div class="swiper-slide">
-            <img src="@/assets/media/shopImage.jpeg" alt="" />
-          </div>
-          <div class="swiper-slide">
-            <img src="@/assets/media/shopImage.jpeg" alt="" />
+          <div class="swiper-slide" v-for="(src, i) in bilder" :key="i">
+            <img :src="src" :alt="laden.name" loading="lazy" />
           </div>
         </Slider>
       </div>
@@ -93,6 +77,25 @@ import Slider from '@/components/Cat/CatBoxSlider.vue'
 }
 .wrap.text {
   width: 40%;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--greyLight-1);
+  color: var(--greyDark);
+}
+.badge-ok {
+  background: var(--accent);
+  color: var(--white);
+}
+.badge-demo {
+  background: var(--primary-dark);
+  color: var(--white);
 }
 .star-rating {
   justify-content: start;

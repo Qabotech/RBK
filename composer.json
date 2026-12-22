@@ -1,8 +1,8 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "qabotech/rbk",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "RBK – Halal-Bewertungen für lokale Geschäfte (API)",
     "keywords": [
         "laravel",
         "framework"
@@ -10,10 +10,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.2",
-        "ebess/advanced-nova-media-library": "^4.2",
-        "laravel/framework": "^11.0",
-        "laravel/nova": "^4.0",
-        "laravel/tinker": "^2.9"
+        "laravel/framework": "^12.0",
+        "laravel/tinker": "^2.10"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -21,8 +19,8 @@
         "laravel/pint": "^1.13",
         "laravel/sail": "^1.26",
         "mockery/mockery": "^1.6",
-        "nunomaduro/collision": "^8.1",
-        "phpunit/phpunit": "^11.0.1"
+        "nunomaduro/collision": "^8.6",
+        "phpunit/phpunit": "^11.5"
     },
     "autoload": {
         "psr-4": {
@@ -69,18 +67,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true,
             "php-http/discovery": true
+        },
+        "platform": {
+            "php": "8.2.0"
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": {
-        "nova": {
-            "type": "composer",
-            "url": "https://nova.laravel.com"
-        },
-        "0": {
-            "type": "composer",
-            "url": "https://nova.laravel.com"
-        }
-    }
+    "prefer-stable": true
 }

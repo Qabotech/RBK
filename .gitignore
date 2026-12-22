@@ -11,3 +11,6 @@ id_*
 
 # Server-only rewrite (not used with the deploy-branch setup)
 /.htaccess
+
+.phpunit.result.cache
+/.github/workflows/

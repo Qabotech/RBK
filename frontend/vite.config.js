@@ -19,5 +19,9 @@ export default defineConfig({
     server: {
         host: '0.0.0.0', // Bind to all network interfaces
         port: 6291, // Optional: Specify a port (default is 5173)
+        proxy: {
+            // Laravel backend: run `php artisan serve` in the repo root
+            '/api': 'http://127.0.0.1:8000',
+        },
     },
 })

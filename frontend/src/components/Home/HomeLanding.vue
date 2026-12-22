@@ -1,38 +1,47 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
-import { useRouter } from "vue-router";
-// Reactive state to toggle the `show` class
-const showResults = ref(false);
-const router = useRouter();
-// Handler for the input interaction
-const toggleResults = (event) => {
-  if (event.target.value.trim().length > 0) {
-    showResults.value = true;
-  } else {
-    showResults.value = false;
-  }
-};
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { api, FALLBACK_BILD } from '@/api'
 
-// Function to hide results when clicking outside
+const router = useRouter()
+const showResults = ref(false)
+const suche = ref('')
+const kategorien = ref([])
+const treffer = ref([])
+let timer
+
+const passendeKategorien = computed(() => {
+  const q = suche.value.trim().toLowerCase()
+  return q ? kategorien.value.filter((k) => k.name.toLowerCase().includes(q)) : kategorien.value
+})
+
+const onInput = () => {
+  showResults.value = true
+  clearTimeout(timer)
+  const q = suche.value.trim()
+  if (q.length < 2) {
+    treffer.value = []
+    return
+  }
+  timer = setTimeout(async () => {
+    treffer.value = (await api.laeden({ q, per_page: 5 }).catch(() => ({ data: [] }))).data
+  }, 250)
+}
+
 const hideResults = (event) => {
-  const resultsElement = document.querySelector(".results");
-  if (resultsElement && !resultsElement.contains(event.target)) {
-    showResults.value = false;
-  }
-};
+  const el = document.querySelector('.search')
+  if (el && !el.contains(event.target)) showResults.value = false
+}
 
-// Add event listener when component is mounted
-onMounted(() => {
-  document.addEventListener("click", hideResults);
-});
+onMounted(async () => {
+  document.addEventListener('click', hideResults)
+  kategorien.value = await api.kategorien().catch(() => [])
+})
+onUnmounted(() => document.removeEventListener('click', hideResults))
 
-// Remove event listener when component is unmounted
-onUnmounted(() => {
-  document.removeEventListener("click", hideResults);
-});
-const goToCategory = (url) => {
-  router.push(url);
-};
+const zuKategorie = (k) => router.push({ path: '/Category', query: { kategorie: k.slug } })
+const zuLaden = (l) => router.push({ path: '/Category', query: { kategorie: l.kategorie?.slug, laden: l.slug } })
+const alleTreffer = () => router.push({ path: '/Category', query: { q: suche.value.trim() || undefined } })
 </script>
 
 <template>
@@ -42,73 +51,42 @@ const goToCategory = (url) => {
       <img src="@/assets/media/wü.jpg" alt="würzburg Panorama" class="object-cover" />
       <div class="search" :class="{ show: showResults }">
         <input
+          v-model="suche"
           type="text"
           class="search__input"
           placeholder="Wo nach Suchen sie?"
           @click="showResults = true"
-          @input="toggleResults"
+          @input="onInput"
+          @keydown.enter="alleTreffer"
         />
         <div class="results" :class="{ show: showResults }">
-          <div class="catResult flex flex-col w-full">
-            <h2 class="ml-4 text-lg font-semibold uppercase text-[var(--accent-dark)]">
-              Kategorie
-            </h2>
-            <div class="search_result" @click="goToCategory('/Category?id=' + 1)">
-              <div class="img flex justify-center items-center">
-                <img src="/src/assets/media/shopImage.jpeg" alt="" />
+          <div class="catResult flex flex-col w-full" v-if="passendeKategorien.length">
+            <h2 class="ml-4 text-lg font-semibold uppercase text-[var(--accent-dark)]">Kategorie</h2>
+            <div v-for="k in passendeKategorien" :key="k.slug" class="search_result" @click="zuKategorie(k)">
+              <div class="img flex justify-center items-center text-2xl text-[var(--primary-dark)]">
+                <i :class="['fa-solid', k.icon]"></i>
               </div>
               <h3 class="ml-4 text-lg font-semibold uppercase text-[var(--primary-dark)]">
-                lorem ipsum
-              </h3>
-            </div>
-            <div class="search_result" @click="goToCategory('/Category?id=' + 2)">
-              <div class="img flex justify-center items-center">
-                <img src="/src/assets/media/shopImage.jpeg" alt="" />
-              </div>
-              <h3 class="ml-4 text-lg font-semibold uppercase text-[var(--primary-dark)]">
-                lorem ipsum
-              </h3>
-            </div>
-            <div class="search_result" @click="goToCategory('/Category?id=' + 3)">
-              <div class="img flex justify-center items-center">
-                <img src="/src/assets/media/shopImage.jpeg" alt="" />
-              </div>
-              <h3 class="ml-4 text-lg font-semibold uppercase text-[var(--primary-dark)]">
-                lorem ipsum
+                {{ k.name }} <span class="text-sm font-normal">({{ k.laeden_anzahl }})</span>
               </h3>
             </div>
           </div>
-          <div class="catResult flex flex-col w-full">
-            <h2 class="ml-4 text-lg font-semibold uppercase text-[var(--accent-dark)]">
-              Kategorie
-            </h2>
-            <div class="search_result" @click="goToCategory('/Category?id=' + 1)">
+          <div class="catResult flex flex-col w-full" v-if="treffer.length">
+            <h2 class="ml-4 text-lg font-semibold uppercase text-[var(--accent-dark)]">Läden</h2>
+            <div v-for="l in treffer" :key="l.slug" class="search_result" @click="zuLaden(l)">
               <div class="img flex justify-center items-center">
-                <img src="/src/assets/media/shopImage.jpeg" alt="" />
+                <img :src="l.titelbild || FALLBACK_BILD" :alt="l.name" />
               </div>
               <h3 class="ml-4 text-lg font-semibold uppercase text-[var(--primary-dark)]">
-                lorem ipsum
-              </h3>
-            </div>
-            <div class="search_result" @click="goToCategory('/Category?id=' + 2)">
-              <div class="img flex justify-center items-center">
-                <img src="/src/assets/media/shopImage.jpeg" alt="" />
-              </div>
-              <h3 class="ml-4 text-lg font-semibold uppercase text-[var(--primary-dark)]">
-                lorem ipsum
-              </h3>
-            </div>
-            <div class="search_result" @click="goToCategory('/Category?id=' + 3)">
-              <div class="img flex justify-center items-center">
-                <img src="/src/assets/media/shopImage.jpeg" alt="" />
-              </div>
-              <h3 class="ml-4 text-lg font-semibold uppercase text-[var(--primary-dark)]">
-                lorem ipsum
+                {{ l.name }}
+                <span class="text-sm font-normal normal-case">
+                  · {{ l.ort?.name }} · <i class="fa-solid fa-moon"></i> {{ l.halal.bewertung?.toFixed(1) ?? '–' }}
+                </span>
               </h3>
             </div>
           </div>
         </div>
-        <div class="search__icon">
+        <div class="search__icon" @click="alleTreffer">
           <i class="fa-solid fa-magnifying-glass"></i>
         </div>
       </div>

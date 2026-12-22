@@ -1,5 +1,5 @@
 <template>
-  <div class="swiper-container">
+  <div class="swiper-container" ref="root">
     <div class="swiper-wrapper">
       <slot></slot>
     </div>
@@ -15,18 +15,23 @@
 export default {
   name: 'ImageSlider',
   mounted() {
-    // Initialize Swiper after the component is mounted
-    new Swiper('.swiper-container', {
-      loop: true,
+    // Scope Swiper to this instance (several sliders can be on one page)
+    const el = this.$refs.root
+    // eslint-disable-next-line no-undef
+    this.swiper = new Swiper(el, {
+      loop: el.querySelectorAll('.swiper-slide').length > 1,
       navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev',
+        nextEl: el.querySelector('.swiper-button-next'),
+        prevEl: el.querySelector('.swiper-button-prev'),
       },
       pagination: {
-        el: '.swiper-pagination',
+        el: el.querySelector('.swiper-pagination'),
         clickable: true,
       },
     })
+  },
+  beforeUnmount() {
+    this.swiper?.destroy(true, true)
   },
 }
 </script>

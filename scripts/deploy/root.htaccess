@@ -1,0 +1,14 @@
+# Repo root on the server = public_html/rbk. Only public/ may be reachable from the web:
+# every request is rewritten into public/, so app/, .env, database/, vendor/ ... are never served.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

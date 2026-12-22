@@ -11,7 +11,7 @@ class Ort extends Model
 
     protected $fillable = ['plz', 'name'];
 
-    public function ladens()
+    public function laeden()
     {
         return $this->hasMany(Laden::class, 'ort_id');
     }
