@@ -42,6 +42,23 @@ A guide to local businesses (restaurants, butchers, supermarkets …) that rates
 
 Set `RBK_BEWERTUNGEN_SOFORT_FREIGEBEN=false` in `.env` to hide new reviews until they are approved (`freigegeben = 1`).
 
+## Admin panel (`/admin`)
+
+Built with [Filament](https://filamentphp.com) 5. Only users with `is_admin = 1` can log in.
+
+- **Dashboard**: number of businesses, average halal rating, reviews in the last 7 days, reviews waiting for approval
+- **Läden**: create and edit businesses: category, city, address, description, our halal rating (0–5), certification, criteria checklist, gallery (image URLs, sortable). Each business has a *Bewertungen* tab with its reviews
+- **Bewertungen** (moderation): reviews waiting for approval come first; the *Sichtbar* toggle approves or hides a review; bulk approve, hide or delete; filters for status, business and critical halal ratings (≤ 2). The menu badge counts reviews waiting for approval
+- **Kategorien** (order by drag and drop, Font Awesome icon) and **Orte**
+
+Create an admin or reset a password (the password is printed once):
+
+```sh
+php artisan rbk:admin someone@example.com --name="Name"
+```
+
+To approve every review before it goes public, set `RBK_BEWERTUNGEN_SOFORT_FREIGEBEN=false` in `.env`.
+
 ## Local development
 
 ```sh
@@ -50,7 +67,9 @@ composer install
 cp .env.example .env && php artisan key:generate
 touch database/database.sqlite
 php artisan migrate --seed      # demo data; re-run seeding with: php artisan db:seed
-php artisan serve               # http://127.0.0.1:8000/api/laeden
+php artisan filament:assets     # admin panel CSS/JS (git-ignored)
+php artisan rbk:admin you@example.com
+php artisan serve               # http://127.0.0.1:8000/api/laeden, http://127.0.0.1:8000/admin
 php artisan test
 
 # frontend (second terminal)
@@ -83,7 +102,7 @@ Branches:
 
 ## Next steps / ideas
 
-- Admin panel to manage businesses and moderate reviews (e.g. Filament, which is free; Nova was removed because it needs a paid license)
+- Image uploads in the admin panel (images are URLs for now)
 - Replace the demo data with real, verified businesses (`php artisan db:seed` only touches `ist_demo` rows)
 - Switch to MySQL when needed: create the DB in hPanel, set `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1` etc. in the server `.env`
 

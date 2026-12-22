@@ -14,3 +14,7 @@ id_*
 
 .phpunit.result.cache
 /.github/workflows/
+
+/public/css/filament
+/public/fonts/filament
+/public/js/filament

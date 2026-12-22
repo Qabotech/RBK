@@ -1,5 +1,5 @@
 # public/ is the web root. It serves two things:
-#   /api/*  -> Laravel (index.php)
+#   /api/*, /admin/*, /livewire-*/*, /filament/*  -> Laravel (index.php)
 #   other   -> real files (Vue build: index.html, assets/...), else index.html (Vue Router history mode)
 DirectoryIndex index.html
 
@@ -14,10 +14,15 @@ DirectoryIndex index.html
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-    # API + health check -> Laravel front controller
-    RewriteRule ^(api(/.*)?|up)$ index.php [L]
+    # Existing files (built frontend + Filament assets) are served directly
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L]
 
-    # Existing files/folders (built frontend assets) are served directly
+    # API, admin panel (Filament + Livewire) and health check -> Laravel front controller
+    RewriteRule ^(api|admin|filament|livewire-[^/]+)(/.*)?$ index.php [L]
+    RewriteRule ^up$ index.php [L]
+
+    # Existing folders are served directly
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
