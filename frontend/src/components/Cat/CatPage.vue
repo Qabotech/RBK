@@ -36,13 +36,13 @@
         <article class="product-info flex flex-col gap-5 w-[45vw]">
           <div class="wrapper flex flex-col gap-3">
             <div class="flex flex-wrap gap-2">
-              <span v-if="laden.kategorie" class="chip">
+              <span v-if="laden.kategorie" class="tag">
                 <i :class="['fa-solid', laden.kategorie.icon]"></i> {{ laden.kategorie.name }}
               </span>
-              <span v-if="laden.halal.zertifiziert" class="chip chip-ok">
+              <span v-if="laden.halal.zertifiziert" class="tag tag-ok">
                 <i class="fa-solid fa-certificate"></i> Zertifiziert: {{ laden.halal.zertifizierer }}
               </span>
-              <span v-if="laden.ist_demo" class="chip chip-demo">Demo-Eintrag (fiktiv)</span>
+              <span v-if="laden.ist_demo" class="tag tag-demo">Demo-Eintrag (fiktiv)</span>
             </div>
             <h1 class="text-[var(--accent-dark)] font-bold text-4xl">{{ laden.name }}</h1>
             <a
@@ -169,7 +169,7 @@ export default {
 }
 </script>
 <style scoped>
-.chip {
+.tag {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -180,11 +180,11 @@ export default {
   background: var(--greyLight-2);
   color: var(--primary-dark);
 }
-.chip-ok {
+.tag-ok {
   background: var(--accent);
   color: var(--white);
 }
-.chip-demo {
+.tag-demo {
   background: var(--primary-dark);
   color: var(--white);
 }

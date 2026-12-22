@@ -13,8 +13,8 @@
             <p class="text-sm text-[var(--greyDark)]">{{ datum(b.datum) }}</p>
           </div>
           <div class="ml-auto flex flex-col items-end text-[var(--primary-dark)] text-sm">
-            <RatingIcons :value="b.sterne" icon="star" :show-value="false" />
-            <RatingIcons :value="b.halal_sterne" icon="moon" :show-value="false" />
+            <RatingIcons :value="b.sterne" icon="star" :show-value="false" size="sm" />
+            <RatingIcons :value="b.halal_sterne" icon="moon" :show-value="false" size="sm" />
           </div>
         </div>
         <div class="comment-body" v-if="b.kommentar">

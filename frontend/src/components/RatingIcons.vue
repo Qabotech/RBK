@@ -6,14 +6,17 @@ const props = defineProps({
   value: { type: Number, default: null },
   icon: { type: String, default: 'star' }, // 'star' | 'moon'
   showValue: { type: Boolean, default: true },
+  size: { type: String, default: 'md' }, // 'sm' | 'md' | 'lg'
 })
+
+const fontSize = computed(() => ({ sm: '0.95rem', md: '1.5rem', lg: '2rem' })[props.size] || '1.5rem')
 
 const iconClass = computed(() => (props.icon === 'moon' ? 'fa-solid fa-moon' : 'fa fa-star'))
 const width = computed(() => `${Math.max(0, Math.min(5, props.value ?? 0)) * 20}%`)
 </script>
 
 <template>
-  <div class="star-rating flex items-center gap-2" :title="value === null ? 'Noch keine Bewertung' : `${value} von 5`">
+  <div class="star-rating rating-icons flex items-center gap-2" :style="{ fontSize }" :title="value === null ? 'Noch keine Bewertung' : `${value} von 5`">
     <div class="back-stars">
       <i v-for="n in 5" :key="n" :class="iconClass" aria-hidden="true"></i>
       <div class="front-stars" :style="{ width }">
@@ -27,7 +30,15 @@ const width = computed(() => `${Math.max(0, Math.min(5, props.value ?? 0)) * 20}
 </template>
 
 <style scoped>
+.rating-icons {
+  margin-top: 0;
+  justify-content: flex-start;
+}
+.rating-icons .back-stars {
+  text-shadow: none;
+}
 .rating-value {
+  font-size: 0.7em;
   color: inherit;
   min-width: 2.2rem;
 }
