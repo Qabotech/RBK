@@ -806,3 +806,8 @@ input {
     margin-top: 50px;
     margin-right: 10px;
 }
+/* Keep Swiper arrows clickable at the start/end (Swiper's CSS sets pointer-events: none on disabled buttons) */
+.swiper-button-prev.swiper-button-disabled,
+.swiper-button-next.swiper-button-disabled {
+    pointer-events: auto;
+}
